@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { setValue, clearInput, clearHistory } from '../../slices/inputSlice.js'
+import { setValue, clearInput, clearHistory } from '../slices/inputSlice.js'
 
 const MAX_CHARS = 200
 const DEBOUNCE_DELAY = 300 // 300ms debounce as required

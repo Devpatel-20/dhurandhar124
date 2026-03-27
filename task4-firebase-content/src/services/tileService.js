@@ -23,6 +23,7 @@ const TILES_COLLECTION = 'tiles'
  * @returns {Promise<Array>} Array of tile objects with their document IDs
  */
 export async function fetchTiles() {
+  if (!db) throw new Error('Firebase not configured. Please fill in your .env file.')
   const q = query(collection(db, TILES_COLLECTION), orderBy('order', 'asc'))
   const snapshot = await getDocs(q)
   return snapshot.docs.map((docSnap) => ({

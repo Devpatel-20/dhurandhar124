@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task 2 – Scratch Custom Operator Blocks Demo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #1a1a2e;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+      padding: 0.35rem 0.875rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    h1 span {
+      color: #818cf8;
+    }
+
+    .subtitle {
+      margin-top: 0.625rem;
+      color: #94a3b8;
+      font-size: 0.9375rem;
+    }
+
+    /* ── Block Cards ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .block-card {
+      background: #16213e;
+      border: 1px solid #2d3a5e;
+      border-radius: 16px;
+      padding: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .block-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Scratch-style block pill */
+    .scratch-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      background: #5b21b6;
+      border-radius: 8px;
+      padding: 0.45rem 0.875rem 0.45rem 0.625rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 1rem;
+      font-family: monospace;
+      box-shadow: 0 3px 0 #3b0764;
+    }
+
+    .scratch-block.green {
+      background: #059669;
+      box-shadow: 0 3px 0 #064e3b;
+    }
+
+    .scratch-block.orange {
+      background: #d97706;
+      box-shadow: 0 3px 0 #92400e;
+    }
+
+    .notch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .block-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+      color: #e2e8f0;
+    }
+
+    .block-desc {
+      font-size: 0.8125rem;
+      color: #64748b;
+      margin-bottom: 1.125rem;
+      line-height: 1.5;
+    }
+
+    /* Input row */
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .num-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      color: #e2e8f0;
+      font-size: 0.9375rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .num-input:focus {
+      border-color: #6366f1;
+    }
+
+    .run-btn {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .run-btn:hover {
+      background: #4338ca;
+    }
+
+    .run-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Result box */
+    .result {
+      margin-top: 0.875rem;
+      background: #0f172a;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 0.625rem 0.875rem;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .result-label {
+      color: #64748b;
+      font-size: 0.75rem;
+    }
+
+    .result-value {
+      color: #6ee7b7;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .result-value.error {
+      color: #f87171;
+    }
+
+    /* ── Edge Case Panel ── */
+    .edge-panel {
+      background: #16213e;
+      border: 1px solid #2d3a5e;
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .edge-panel h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: #e2e8f0;
+    }
+
+    .edge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.875rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .edge-input {
+      color: #94a3b8;
+    }
+
+    .edge-arrow {
+      color: #475569;
+    }
+
+    .edge-output {
+      font-weight: 600;
+    }
+
+    .good {
+      color: #4ade80;
+    }
+
+    .bad {
+      color: #f87171;
+    }
+
+    .note {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+      padding-left: 0.25rem;
+    }
+
+    /* ── Source Viewer ── */
+    .source-panel {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .source-header {
+      background: #16213e;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.875rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-r {
+      background: #f87171;
+    }
+
+    .dot-y {
+      background: #fbbf24;
+    }
+
+    .dot-g {
+      background: #4ade80;
+    }
+
+    .file-name {
+      font-size: 0.8125rem;
+      color: #64748b;
+      font-family: monospace;
+      margin-left: auto;
+    }
+
+    pre {
+      padding: 1.25rem;
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      color: #e2e8f0;
+      font-family: 'Courier New', monospace;
+    }
+
+    .kw {
+      color: #c084fc;
+    }
+
+    .fn {
+      color: #60a5fa;
+    }
+
+    .str {
+      color: #34d399;
+    }
+
+    .cm {
+      color: #475569;
+      font-style: italic;
+    }
+
+    .num-lit {
+      color: #fb923c;
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      color: #334155;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="badge">🧩 Task 2 · Scratch VM Extension</div>
+      <h1>Custom Operator Blocks<br><span>for Scratch 3.0</span></h1>
+      <!-- <p class="subtitle">Interactive demo of the 3 new math blocks added to <code>scratch-vm</code></p> -->
+    </div>
+
+    <!-- Block Cards -->
+    <div class="grid">
+
+      <!-- Square -->
+      <div class="block-card">
+        <div class="scratch-block">
+          <span class="notch"></span>
+          ( <em>n</em> ) <strong>²</strong>
+        </div>
+        <div class="block-title">Square Block</div>
+        <!-- <div class="block-desc">Computes <strong>n²</strong>. Registered as <code>operator_square</code> in Scratch VM.
+        </div> -->
+        <div class="input-row">
+          <input class="num-input" id="sq-in" type="number" value="7" placeholder="Enter number" />
+          <button class="run-btn" onclick="runSquare()">▶ Run</button>
+        </div>
+        <div class="result" id="sq-out">
+          <span class="result-label">Result:</span>
+          <span class="result-value">49</span>
+        </div>
+      </div>
+
+      <!-- Square Root -->
+      <div class="block-card">
+        <div class="scratch-block green">
+          <span class="notch"></span>
+          √( <em>n</em> )
+        </div>
+        <div class="block-title">Square Root Block</div>
+        <!-- <div class="block-desc">Computes <strong>√n</strong>. Returns <code>"Invalid Input"</code> for negative numbers
+          instead of NaN.</div> -->
+        <div class="input-row">
+          <input class="num-input" id="sqrt-in" type="number" value="49" placeholder="Enter number" />
+          <button class="run-btn" onclick="runSqrt()">▶ Run</button>
+        </div>
+        <div class="result" id="sqrt-out">
+          <span class="result-label">Result:</span>
+          <span class="result-value">7</span>
+        </div>
+      </div>
+
+      <!-- Cube -->
+      <div class="block-card">
+        <div class="scratch-block orange">
+          <span class="notch"></span>
+          ( <em>n</em> ) <strong>³</strong>
+        </div>
+        <div class="block-title">Cube Block <em style="font-size:0.7rem;color:#94a3b8;">(bonus)</em></div>
+        <!-- <div class="block-desc">Computes <strong>n³</strong>. Registered as <code>operator_cube</code> in Scratch VM.
+        </div> -->
+        <div class="input-row">
+          <input class="num-input" id="cube-in" type="number" value="3" placeholder="Enter number" />
+          <button class="run-btn" onclick="runCube()">▶ Run</button>
+        </div>
+        <div class="result" id="cube-out">
+          <span class="result-label">Result:</span>
+          <span class="result-value">27</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edge Case Panel -->
+    <div class="edge-panel">
+      <h2>⚠️ Edge Cases — Square Root of Negative Numbers</h2>
+      <div class="edge-row">
+        <span class="edge-input">√(25)</span>
+        <span class="edge-arrow">→</span>
+        <span class="edge-output good">5</span>
+      </div>
+      <div class="edge-row">
+        <span class="edge-input">√(0)</span>
+        <span class="edge-arrow">→</span>
+        <span class="edge-output good">0</span>
+      </div>
+      <div class="edge-row">
+        <span class="edge-input">√(-1)</span>
+        <span class="edge-arrow">→</span>
+        <span class="edge-output bad">"Invalid Input"</span>
+      </div>
+      <div class="edge-row">
+        <span class="edge-input">√(-100)</span>
+        <span class="edge-arrow">→</span>
+        <span class="edge-output bad">"Invalid Input"</span>
+      </div>
+      <!-- <p class="note">Without this guard, Scratch would display <code>NaN</code> which confuses students. The block
+        returns a readable string instead.</p> -->
+    </div>
+
+    <!-- Source Code Viewer -->
+    <!-- <div class="source-panel">
+    <div class="source-header">
+      <span class="dot dot-r"></span>
+      <span class="dot dot-y"></span>
+      <span class="dot dot-g"></span>
+      <span class="file-name">scratch-vm/src/blocks/scratch3_operators.js — patch</span>
+    </div>
+    <pre><span class="cm">// ── Step 1: register in getPrimitives() ────────────────────────</span>
+<span class="fn">getPrimitives</span>() {
+  <span class="kw">return</span> {
+    <span class="cm">// ... existing primitives unchanged ...</span>
+
+    <span class="cm">// [ADD] Custom blocks</span>
+    operator_square: <span class="kw">this</span>.<span class="fn">square</span>.bind(<span class="kw">this</span>),
+    operator_sqrt:   <span class="kw">this</span>.<span class="fn">squareRoot</span>.bind(<span class="kw">this</span>),
+    operator_cube:   <span class="kw">this</span>.<span class="fn">cube</span>.bind(<span class="kw">this</span>),
+  };
+}
+
+<span class="cm">// ── Step 2: handler methods ────────────────────────────────────</span>
+<span class="fn">square</span>(args) {
+  <span class="kw">const</span> n = Cast.<span class="fn">toNumber</span>(args.NUM);
+  <span class="kw">return</span> n * n;
+}
+
+<span class="fn">squareRoot</span>(args) {
+  <span class="kw">const</span> n = Cast.<span class="fn">toNumber</span>(args.NUM);
+  <span class="kw">if</span> (n &lt; <span class="num-lit">0</span>) <span class="kw">return</span> <span class="str">'Invalid Input'</span>;  <span class="cm">// ← edge case guard</span>
+  <span class="kw">return</span> Math.<span class="fn">sqrt</span>(n);
+}
+
+<span class="fn">cube</span>(args) {
+  <span class="kw">const</span> n = Cast.<span class="fn">toNumber</span>(args.NUM);
+  <span class="kw">return</span> n * n * n;
+}</pre>
+  </div>
+
+  <footer>Task 2 · Stempedia Internship Assignment · Scratch VM custom operator blocks</footer> -->
+  </div>
+  <script>
+    // ── Exact same logic as scratch3_operators.js patch ─────────────────────────
+    function square(n) { return n * n; }
+    function squareRoot(n) { return n < 0 ? 'Invalid Input' : Math.sqrt(n); }
+    function cube(n) { return n * n * n; }
+
+    function setResult(id, value) {
+      const box = document.getElementById(id);
+      const isErr = value === 'Invalid Input';
+      box.innerHTML = `<span class="result-label">Result:</span>
+      <span class="result-value ${isErr ? 'error' : ''}">${value}</span>`;
+    }
+
+    function runSquare() {
+      const n = parseFloat(document.getElementById('sq-in').value);
+      setResult('sq-out', isNaN(n) ? 'Enter a number' : square(n));
+    }
+    function runSqrt() {
+      const n = parseFloat(document.getElementById('sqrt-in').value);
+      setResult('sqrt-out', isNaN(n) ? 'Enter a number' : squareRoot(n));
+    }
+    function runCube() {
+      const n = parseFloat(document.getElementById('cube-in').value);
+      setResult('cube-out', isNaN(n) ? 'Enter a number' : cube(n));
+    }
+
+    // Live update on Enter key
+    document.querySelectorAll('.num-input').forEach(input => {
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') input.nextElementSibling.click();
+      });
+    });
+  </script>
+</body>
+
+</html>
